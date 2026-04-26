@@ -1,7 +1,7 @@
 import asyncio
 import os
 from aiogram import Bot, Dispatcher, F
-from aiogram.types import Message, CallbackQuery, FSInputFile
+from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.fsm.context import FSMContext
@@ -12,7 +12,6 @@ from dotenv import load_dotenv
 load_dotenv()
 TOKEN = os.getenv("TOKEN", "8752007021:AAHX2vO3P-7ImE5qfeHSg6MlWgorGqLATZQ")
 OWNER_ID = int(os.getenv("OWNER_ID", "6930148555"))
-PHOTO_PATH = "../photo_2026-04-25_12-26-44.jpg"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
@@ -59,25 +58,13 @@ WELCOME_TEXT = (
 @dp.message(CommandStart())
 async def start(message: Message, state: FSMContext):
     await state.clear()
-    photo = FSInputFile(PHOTO_PATH)
-    await message.answer_photo(
-        photo=photo,
-        caption=WELCOME_TEXT,
-        parse_mode="HTML",
-        reply_markup=main_menu_kb()
-    )
+    await message.answer(WELCOME_TEXT, parse_mode="HTML", reply_markup=main_menu_kb())
 
 
 @dp.callback_query(F.data == "menu")
 async def go_menu(call: CallbackQuery, state: FSMContext):
     await state.clear()
-    photo = FSInputFile(PHOTO_PATH)
-    await call.message.answer_photo(
-        photo=photo,
-        caption=WELCOME_TEXT,
-        parse_mode="HTML",
-        reply_markup=main_menu_kb()
-    )
+    await call.message.answer(WELCOME_TEXT, parse_mode="HTML", reply_markup=main_menu_kb())
     await call.answer()
 
 
@@ -106,10 +93,8 @@ async def forward_message(message: Message, state: FSMContext):
         parse_mode="HTML"
     )
     await state.clear()
-    photo = FSInputFile(PHOTO_PATH)
-    await message.answer_photo(
-        photo=photo,
-        caption="✅ <b>Сообщение отправлено!</b>\n\nСтеллар ответит тебе лично 🔥",
+    await message.answer(
+        "✅ <b>Сообщение отправлено!</b>\n\nСтеллар ответит тебе лично 🔥",
         parse_mode="HTML",
         reply_markup=main_menu_kb()
     )
@@ -152,16 +137,12 @@ async def profile(call: CallbackQuery):
     kb.button(text="📲 Написать в TG", url="https://t.me/StellarXVII")
     kb.button(text="🏠 Меню", callback_data="menu")
     kb.adjust(1)
-    photo = FSInputFile(PHOTO_PATH)
-    await call.message.answer_photo(
-        photo=photo,
-        caption=(
-            "👤 <b>Стеллар</b> | @StellarXVII\n\n"
-            "🔹 ОСИНТЕР\n"
-            "🔹 Создатель Work Team\n"
-            "🔹 Пишу TG ботов и сайты на любых языках\n"
-            "🔹 Набор в команду открыт для всех"
-        ),
+    await call.message.answer(
+        "👤 <b>Стеллар</b> | @StellarXVII\n\n"
+        "🔹 ОСИНТЕР\n"
+        "🔹 Создатель Work Team\n"
+        "🔹 Пишу TG ботов и сайты на любых языках\n"
+        "🔹 Набор в команду открыт для всех",
         parse_mode="HTML",
         reply_markup=kb.as_markup()
     )
